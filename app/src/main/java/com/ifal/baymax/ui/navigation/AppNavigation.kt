@@ -20,6 +20,7 @@ import com.ifal.baymax.ui.screens.cardiology.CardiologiaScreen
 import com.ifal.baymax.ui.screens.geral.GeralHistoricoScreen
 import com.ifal.baymax.ui.screens.geral.GeralResultadoScreen
 import com.ifal.baymax.ui.screens.geral.GeralScreen
+import com.ifal.baymax.ui.screens.ortophedics.OrtopediaHistoricoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaResultadoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaScreen
 
@@ -81,6 +82,10 @@ fun AppNavigation() {
 
             composable(Screen.OrtopediaResultado.route) {
                 OrtopediaResultadoScreen(navController = navController)
+            }
+
+            composable(Screen.OrtopediaHistorico.route) {
+                OrtopediaHistoricoScreen(navController = navController)
             }
 
             composable(Screen.Cardiologia.route) {

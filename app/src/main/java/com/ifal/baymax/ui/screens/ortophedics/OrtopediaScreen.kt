@@ -35,12 +35,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.ifal.baymax.db.ortophedics.OrtopediaDatabase
+import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
 import com.ifal.baymax.ui.navigation.Screen
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 val OrtopediaLaranja = Color(0xFFFB923C)
 val OrtopediaLaranjaEscuro = Color(0xFFEA580C)
@@ -173,6 +177,8 @@ object OrtopediaTriageManager {
 @Composable
 fun OrtopediaScreen(navController: NavController) {
 
+    val context = LocalContext.current
+
     var nivelDor by remember { mutableIntStateOf(5) }
     var sintomas by remember { mutableStateOf(setOf<String>()) }
     var detalhes by remember { mutableStateOf("") }
@@ -207,6 +213,17 @@ fun OrtopediaScreen(navController: NavController) {
         )
         Button(
             onClick = {
+
+                val banco = OrtopediaDatabase.getInstance(context)
+
+                banco.ortopediaDao().criarTriagem(
+                    OrtopediaTriagem(
+                        nivelDor = nivelDor,
+                        sintomas = sintomas.joinToString(", "),
+                        detalhes = detalhes
+                    )
+                )
+
                 OrtopediaTriageManager.nivelDor = nivelDor
                 OrtopediaTriageManager.sintomas = sintomas
                 OrtopediaTriageManager.detalhes = detalhes
@@ -223,7 +240,9 @@ fun OrtopediaScreen(navController: NavController) {
             Text("Avaliação", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         OutlinedButton(
-            onClick = { },
+            onClick = {
+                navController.navigate(Screen.OrtopediaHistorico.route)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
