@@ -7,6 +7,7 @@ sealed class Screen(val route: String) {
         fun criarRota(nivelDor: Int) = "geral_resultado/$nivelDor"
     }
     data object Ortopedia : Screen("ortopedia")
+    data object OrtopediaResultado : Screen("ortopedia_resultado")
     data object Cardiologia : Screen("cardio")
     data object CardiologiaResultado : Screen("cardio_resultado")
     data object Psicologia : Screen("mental")

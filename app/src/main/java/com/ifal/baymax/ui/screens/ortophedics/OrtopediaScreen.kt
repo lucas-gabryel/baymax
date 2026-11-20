@@ -38,7 +38,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.ifal.baymax.ui.navigation.Screen
 import kotlin.math.roundToInt
+
+val OrtopediaLaranja = Color(0xFFFB923C)
+val OrtopediaLaranjaEscuro = Color(0xFFEA580C)
+val OrtopediaLaranjaClaro = Color(0xFFFFF7ED)
 
 private val sintomasOrtopedia = listOf("Tornozelo", "Coluna", "Joelho", "Pancada recente")
 
@@ -47,7 +53,7 @@ private fun OrtopediaHeader() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.linearGradient(listOf(Color(0xFFFB923C), Color(0xFFEA580C))))
+            .background(Brush.linearGradient(listOf(OrtopediaLaranja, OrtopediaLaranjaEscuro)))
             .padding(24.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -149,8 +155,8 @@ private fun SintomasChips(
                     onClick = { onToggle(sintoma) },
                     label = { Text(sintoma) },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFFFB923C),
-                        selectedLabelColor = Color(0xFFEA580C)
+                        selectedContainerColor = OrtopediaLaranjaClaro,
+                        selectedLabelColor = OrtopediaLaranjaEscuro
                     )
                 )
             }
@@ -158,12 +164,19 @@ private fun SintomasChips(
     }
 }
 
+object OrtopediaTriageManager {
+    var nivelDor: Int = 5
+    var sintomas: Set<String> = emptySet()
+    var detalhes: String = ""
+}
+
 @Composable
-fun OrtopediaScreen() {
+fun OrtopediaScreen(navController: NavController) {
 
     var nivelDor by remember { mutableIntStateOf(5) }
     var sintomas by remember { mutableStateOf(setOf<String>()) }
     var detalhes by remember { mutableStateOf("") }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -171,6 +184,7 @@ fun OrtopediaScreen() {
             .verticalScroll(rememberScrollState())
     ) {
         OrtopediaHeader()
+
         CardNivelDor(
             nivelDor = nivelDor,
             onNivelDorChange = { nivelDor = it }
@@ -192,13 +206,19 @@ fun OrtopediaScreen() {
             shape = RoundedCornerShape(12.dp)
         )
         Button(
-            onClick = { },
+            onClick = {
+                OrtopediaTriageManager.nivelDor = nivelDor
+                OrtopediaTriageManager.sintomas = sintomas
+                OrtopediaTriageManager.detalhes = detalhes
+
+                navController.navigate(Screen.OrtopediaResultado.route)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .height(56.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEA580C))
+            colors = ButtonDefaults.buttonColors(containerColor = OrtopediaLaranjaEscuro)
         ) {
             Text("Avaliação", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }

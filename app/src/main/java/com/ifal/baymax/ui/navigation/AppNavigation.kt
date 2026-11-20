@@ -20,6 +20,7 @@ import com.ifal.baymax.ui.screens.cardiology.CardiologiaScreen
 import com.ifal.baymax.ui.screens.geral.GeralHistoricoScreen
 import com.ifal.baymax.ui.screens.geral.GeralResultadoScreen
 import com.ifal.baymax.ui.screens.geral.GeralScreen
+import com.ifal.baymax.ui.screens.ortophedics.OrtopediaResultadoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaScreen
 
 data class BottomNavItem(
@@ -75,7 +76,11 @@ fun AppNavigation() {
             }
 
             composable(Screen.Ortopedia.route) {
-                OrtopediaScreen()
+                OrtopediaScreen(navController = navController)
+            }
+
+            composable(Screen.OrtopediaResultado.route) {
+                OrtopediaResultadoScreen(navController = navController)
             }
 
             composable(Screen.Cardiologia.route) {
@@ -106,6 +111,7 @@ private fun MainBottomNavigation(
             val selectedRoute = when {
                 currentRoute?.startsWith("geral") == true -> Screen.Geral.route
                 currentRoute == Screen.CardiologiaResultado.route -> Screen.Cardiologia.route
+                currentRoute == Screen.OrtopediaResultado.route -> Screen.Ortopedia.route
                 else -> currentRoute
             }
 
