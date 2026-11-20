@@ -58,4 +58,5 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.play.services.location)
+    implementation("io.coil-kt:coil-compose:2.7.0")
 }
