@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import androidx.navigation.NavController
 import com.ifal.baymax.db.ortophedics.OrtopediaDatabase
 import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
 import com.ifal.baymax.ui.navigation.Screen
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -139,7 +141,7 @@ private fun CardNivelDor(
 @Composable
 private fun SintomasChips(
     selecionados: Set<String>,
-    onToggle: (String) -> Unit
+    onSintomaClick: (String) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
@@ -156,7 +158,7 @@ private fun SintomasChips(
                 val selecionado = sintoma in selecionados
                 FilterChip(
                     selected = selecionado,
-                    onClick = { onToggle(sintoma) },
+                    onClick = { onSintomaClick(sintoma) },
                     label = { Text(sintoma) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = OrtopediaLaranjaClaro,
@@ -178,6 +180,7 @@ object OrtopediaTriageManager {
 fun OrtopediaScreen(navController: NavController) {
 
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var nivelDor by remember { mutableIntStateOf(5) }
     var sintomas by remember { mutableStateOf(setOf<String>()) }
@@ -197,7 +200,7 @@ fun OrtopediaScreen(navController: NavController) {
         )
         SintomasChips(
             selecionados = sintomas,
-            onToggle = { sintoma ->
+            onSintomaClick = { sintoma ->
                 sintomas = if (sintoma in sintomas) sintomas - sintoma else sintomas + sintoma
             }
         )
@@ -216,13 +219,15 @@ fun OrtopediaScreen(navController: NavController) {
 
                 val banco = OrtopediaDatabase.getInstance(context)
 
-                banco.ortopediaDao().criarTriagem(
-                    OrtopediaTriagem(
-                        nivelDor = nivelDor,
-                        sintomas = sintomas.joinToString(", "),
-                        detalhes = detalhes
+                scope.launch {
+                    banco.ortopediaDao().criarTriagem(
+                        OrtopediaTriagem(
+                            nivelDor = nivelDor,
+                            sintomas = sintomas.joinToString(", "),
+                            detalhes = detalhes
+                        )
                     )
-                )
+                }
 
                 OrtopediaTriageManager.nivelDor = nivelDor
                 OrtopediaTriageManager.sintomas = sintomas

@@ -8,8 +8,8 @@ import androidx.room.Query
 interface OrtopediaDao {
 
     @Insert
-    fun criarTriagem(triagem: OrtopediaTriagem)
+    suspend fun criarTriagem(triagem: OrtopediaTriagem)
 
     @Query("SELECT * FROM ortopedia_triagem ORDER BY id DESC")
-    fun mostrarTodasAsTriagens(): List<OrtopediaTriagem>
+    suspend fun mostrarTodasAsTriagens(): List<OrtopediaTriagem>
 }

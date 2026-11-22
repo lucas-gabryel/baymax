@@ -22,7 +22,6 @@ abstract class OrtopediaDatabase : RoomDatabase() {
                     OrtopediaDatabase::class.java,
                     "ortopedia.db"
                 )
-                    .allowMainThreadQueries()
                     .build()
                 INSTANCE = instance
                 instance
