@@ -6,10 +6,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -18,14 +16,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.ifal.baymax.ui.screens.orthopedics.OrtopediaResultScreen
-import com.ifal.baymax.ui.screens.orthopedics.OrtopediaScreen
-import com.ifal.baymax.db.orthopedics.OrtopediaViewModel
 import com.ifal.baymax.ui.screens.cardiology.CardiologiaScreen
 import com.ifal.baymax.ui.screens.geral.GeralHistoricoScreen
 import com.ifal.baymax.ui.screens.geral.GeralResultadoScreen
 import com.ifal.baymax.ui.screens.geral.GeralScreen
-import com.ifal.baymax.ui.screens.orthopedics.OrtopediaApiScreen
+import com.ifal.baymax.ui.screens.ortophedics.OrtopediaHistoricoScreen
+import com.ifal.baymax.ui.screens.ortophedics.OrtopediaResultadoScreen
+import com.ifal.baymax.ui.screens.ortophedics.OrtopediaScreen
 
 data class BottomNavItem(
     val route: String,
@@ -46,9 +43,6 @@ fun AppNavigation() {
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
-    val ortopediaViewModel: OrtopediaViewModel = viewModel()
-
 
     Scaffold(
         bottomBar = {
@@ -83,16 +77,15 @@ fun AppNavigation() {
             }
 
             composable(Screen.Ortopedia.route) {
-                OrtopediaScreen(
-                    uiState = ortopediaViewModel.uiState,
-                    onPainLevelChange = ortopediaViewModel::updatePainLevel,
-                    onToggleSymptom = ortopediaViewModel::toggleSymptom,
-                    onDetailsChange = ortopediaViewModel::updateDetails,
-                    onEvaluate = {
-                        ortopediaViewModel.analyze()
-                        navController.navigate(Screen.OrtopediaResultado.route)
-                    }
-                )
+                OrtopediaScreen(navController = navController)
+            }
+
+            composable(Screen.OrtopediaResultado.route) {
+                OrtopediaResultadoScreen(navController = navController)
+            }
+
+            composable(Screen.OrtopediaHistorico.route) {
+                OrtopediaHistoricoScreen(navController = navController)
             }
 
             composable(Screen.Cardiologia.route) {
@@ -109,34 +102,6 @@ fun AppNavigation() {
             composable(Screen.Psicologia.route) {
                 Text("Saúde Mental")
             }
-
-            composable(Screen.OrtopediaResultado.route) {
-                val history by ortopediaViewModel.triageHistory.collectAsState()
-
-                OrtopediaResultScreen(
-                    painLevel = ortopediaViewModel.uiState.painLevel,
-                    selectedSymptoms = ortopediaViewModel.uiState.selectedSymptoms,
-                    details = ortopediaViewModel.uiState.details,
-                    history = history,
-                    onNewTriage = {
-                        ortopediaViewModel.reset()
-                        navController.popBackStack()
-                    },
-                    onViewRoute = {
-                        navController.navigate(Screen.OrtopediaHospitais.route)
-                    }
-                )
-            }
-            composable(Screen.OrtopediaHospitais.route) {
-                OrtopediaApiScreen(
-                    hospitals = ortopediaViewModel.hospitals,
-                    isLoading = ortopediaViewModel.isLoadingApi,
-                    errorMessage = ortopediaViewModel.apiError,
-                    onLoadHospitals = ortopediaViewModel::fetchNearbyHospitals,
-                    onLocationError = ortopediaViewModel::setLocationError,
-                    onBack = { navController.popBackStack() }
-                )
-            }
         }
     }
 }
@@ -149,9 +114,9 @@ private fun MainBottomNavigation(
     NavigationBar {
         bottomNavItems.forEach { item ->
             val selectedRoute = when {
-                currentRoute == Screen.OrtopediaResultado.route -> Screen.Ortopedia.route
                 currentRoute?.startsWith("geral") == true -> Screen.Geral.route
                 currentRoute == Screen.CardiologiaResultado.route -> Screen.Cardiologia.route
+                currentRoute == Screen.OrtopediaResultado.route -> Screen.Ortopedia.route
                 else -> currentRoute
             }
 
