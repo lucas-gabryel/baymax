@@ -1,4 +1,4 @@
-package com.ifal.baymax.api.general
+package com.ifal.baymax.data.api.general
 
 import retrofit2.http.GET
 import retrofit2.http.Query

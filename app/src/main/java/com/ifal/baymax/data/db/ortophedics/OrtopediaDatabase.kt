@@ -1,4 +1,4 @@
-package com.ifal.baymax.db.ortophedics
+package com.ifal.baymax.data.db.ortophedics
 
 import android.content.Context
 import androidx.room.Database

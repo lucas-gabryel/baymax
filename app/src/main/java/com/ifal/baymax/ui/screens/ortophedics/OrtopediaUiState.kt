@@ -1,7 +1,7 @@
 package com.ifal.baymax.ui.screens.ortophedics
 
-import com.ifal.baymax.api.ortophedics.HospitalItem
-import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
+import com.ifal.baymax.data.api.ortophedics.HospitalItem
+import com.ifal.baymax.data.db.ortophedics.OrtopediaTriagem
 
 data class OrtopediaUiState(
     val nivelDor: Int = 5,

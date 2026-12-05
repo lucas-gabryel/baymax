@@ -1,9 +1,9 @@
-package com.ifal.baymax.repository
+package com.ifal.baymax.data.repository.orthopedics
 
-import com.ifal.baymax.api.ortophedics.HospitalItem
-import com.ifal.baymax.api.ortophedics.OrtopediaApiService
-import com.ifal.baymax.db.ortophedics.OrtopediaDao
-import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
+import com.ifal.baymax.data.api.ortophedics.HospitalItem
+import com.ifal.baymax.data.api.ortophedics.OrtopediaApiService
+import com.ifal.baymax.data.db.ortophedics.OrtopediaDao
+import com.ifal.baymax.data.db.ortophedics.OrtopediaTriagem
 
 class OrtopediaRepository(
     private val local: OrtopediaDao,

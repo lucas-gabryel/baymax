@@ -1,4 +1,4 @@
-package com.ifal.baymax.api.ortophedics
+package com.ifal.baymax.data.api.ortophedics
 
 import com.google.gson.annotations.SerializedName
 import retrofit2.Retrofit

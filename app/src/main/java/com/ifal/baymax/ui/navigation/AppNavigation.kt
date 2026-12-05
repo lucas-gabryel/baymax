@@ -18,7 +18,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.ifal.baymax.data.api.cardiology.CardiologiaApiService
+import com.ifal.baymax.data.db.cardiology.CardiologiaDatabase
+import com.ifal.baymax.data.repository.cardiology.CardiologiaRepository
 import com.ifal.baymax.ui.screens.cardiology.CardiologiaScreen
+import com.ifal.baymax.ui.screens.cardiology.CardiologiaViewModel
 import com.ifal.baymax.ui.screens.geral.GeralHistoricoScreen
 import com.ifal.baymax.ui.screens.geral.GeralResultadoScreen
 import com.ifal.baymax.ui.screens.geral.GeralScreen
@@ -46,6 +50,17 @@ fun AppNavigation() {
 
     val ortopediaViewModel: OrtopediaViewModel = viewModel(
         factory = OrtopediaViewModel.factory(LocalContext.current)
+    )
+
+    val context = LocalContext.current
+    val cardiologiaViewModel: CardiologiaViewModel = viewModel(
+        initializer = {
+            val api = CardiologiaApiService.create()
+            val dao = CardiologiaDatabase.getInstance(context).cardiologiaDao()
+            val repository = CardiologiaRepository(dao, api)
+
+            CardiologiaViewModel(repository)
+        }
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -102,13 +117,12 @@ fun AppNavigation() {
             }
 
             composable(Screen.Cardiologia.route) {
-                CardiologiaScreen(navController = navController)
+                CardiologiaScreen(navController = navController, viewModel = viewModel())
             }
             composable(Screen.CardiologiaResultado.route) {
                 com.ifal.baymax.ui.screens.cardiology.CardiologiaResultScreen(
                     navController = navController,
-                    nivelDeDor = com.ifal.baymax.ui.screens.cardiology.TriagemManager.nivelDeDor,
-                    sintoma = com.ifal.baymax.ui.screens.cardiology.TriagemManager.sintoma
+                    viewModel = viewModel()
                 )
             }
 

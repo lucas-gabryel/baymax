@@ -1,4 +1,4 @@
-package com.ifal.baymax.db.cardiology
+package com.ifal.baymax.data.db.cardiology
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
