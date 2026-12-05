@@ -1,19 +1,79 @@
-[
-  {"nivel": "Alto", "sintoma": "Palpitação", "recomendacao": "URGENTE: Palpitação intensa com dor alta. Risco de arritmia. Vá ao pronto-socorro imediatamente."},
-  {"nivel": "Alto", "sintoma": "Falta de ar", "recomendacao": "URGENTE: Falta de ar e dor alta no peito. Risco de infarto. Ligue 192 (SAMU) agora."},
-  {"nivel": "Alto", "sintoma": "Pressão alta", "recomendacao": "URGENTE: Crise hipertensiva com dor alta. Risco de AVC. Procure atendimento imediato."},
-  {"nivel": "Alto", "sintoma": "Tontura", "recomendacao": "URGENTE: Tontura e dor alta. Risco de desmaio. Vá à UPA mais próxima."},
-  {"nivel": "Alto", "sintoma": "Nenhum", "recomendacao": "URGENTE: Nível de dor elevado. Procure um pronto-socorro para avaliação cardiológica."},
-  
-  {"nivel": "Moderado", "sintoma": "Palpitação", "recomendacao": "Atenção: Palpitações frequentes. Agende consulta com cardiologista hoje e evite esforços."},
-  {"nivel": "Moderado", "sintoma": "Falta de ar", "recomendacao": "Atenção: Falta de ar aos esforços. Procure uma UPA para avaliação cardiológica hoje."},
-  {"nivel": "Moderado", "sintoma": "Pressão alta", "recomendacao": "Atenção: Pressão alta associada a dor. Meça a pressão e procure uma UPA se continuar alta."},
-  {"nivel": "Moderado", "sintoma": "Tontura", "recomendacao": "Atenção: Tontura e dor moderada. Pode ser pressão baixa. Sente-se e procure um médico."},
-  {"nivel": "Moderado", "sintoma": "Nenhum", "recomendacao": "Atenção: Dor moderada. Monitore os sintomas e procure um médico se piorar."},
-  
-  {"nivel": "Leve", "sintoma": "Palpitação", "recomendacao": "Recomendação: Palpitações leves. Reduza cafeína e estresse. Agende consulta de rotina."},
-  {"nivel": "Leve", "sintoma": "Falta de ar", "recomendacao": "Recomendação: Falta de ar leve. Pode ser ansiedade ou falta de condicionamento. Monitore."},
-  {"nivel": "Leve", "sintoma": "Pressão alta", "recomendacao": "Recomendação: Pressão levemente alta. Faça repouso e meça novamente em 1 hora."},
-  {"nivel": "Leve", "sintoma": "Tontura", "recomendacao": "Recomendação: Tontura leve. Hidrate-se e evite levantar rápido. Se persistir, consulte."},
-  {"nivel": "Leve", "sintoma": "Nenhum", "recomendacao": "Recomendação: Descanse, evite esforços e agende uma consulta de rotina com cardiologista."}
-]
+{
+  "recomendacoes": [
+    {
+      "nivel": "Alto",
+      "sintoma": "Palpitação",
+      "recomendacao": "Atenção: Palpitações intensas acompanhadas de dor no peito podem indicar arritmias graves. Vá imediatamente ao pronto-socorro mais próximo."
+    },
+    {
+      "nivel": "Alto",
+      "sintoma": "Falta de ar",
+      "recomendacao": "Atenção: Dificuldade respiratória associada à dor torácica é um sinal clássico de alerta para infarto. Ligue imediatamente para o SAMU (192)."
+    },
+    {
+      "nivel": "Alto",
+      "sintoma": "Pressão alta",
+      "recomendacao": "Atenção: Dor no peito com suspeita de pico hipertensivo exige avaliação médica urgente. Procure uma emergência cardiológica imediatamente."
+    },
+    {
+      "nivel": "Alto",
+      "sintoma": "Tontura",
+      "recomendacao": "Atenção: Tontura severa com dor no peito pode levar a desmaios e complicações. Dirija-se à UPA mais próxima imediatamente."
+    },
+    {
+      "nivel": "Alto",
+      "sintoma": "Nenhum",
+      "recomendacao": "Atenção: Um nível de dor elevado sem sintomas específicos ainda requer investigação. Procure um pronto-socorro para um eletrocardiograma de urgência."
+    },
+    {
+      "nivel": "Moderado",
+      "sintoma": "Palpitação",
+      "recomendacao": "Recomendação: Você relatou palpitações moderadas. Evite cafeína e estresse, e agende uma consulta com cardiologista para esta semana."
+    },
+    {
+      "nivel": "Moderado",
+      "sintoma": "Falta de ar",
+      "recomendacao": "Recomendação: Falta de ar ao fazer esforços moderados merece atenção. Procure uma UPA hoje para avaliação clínica e exames básicos."
+    },
+    {
+      "nivel": "Moderado",
+      "sintoma": "Pressão alta",
+      "recomendacao": "Recomendação: A pressão alta aliada à dor no peito deve ser monitorada. Meça sua pressão novamente em repouso e procure uma UPA se os níveis permanecerem altos."
+    },
+    {
+      "nivel": "Moderado",
+      "sintoma": "Tontura",
+      "recomendacao": "Recomendação: Tontura com dor moderada pode indicar variações na pressão arterial. Sente-se, hidrate-se e busque atendimento médico hoje."
+    },
+    {
+      "nivel": "Moderado",
+      "sintoma": "Nenhum",
+      "recomendacao": "Recomendação: A dor moderada no peito deve ser acompanhada. Mantenha repouso, monitore seus sintomas e procure um médico se a dor persistir ou aumentar."
+    },
+    {
+      "nivel": "Leve",
+      "sintoma": "Palpitação",
+      "recomendacao": "Recomendação: Palpitações leves geralmente estão ligadas a ansiedade ou cafeína. Reduza estimulantes e agende uma consulta de rotina."
+    },
+    {
+      "nivel": "Leve",
+      "sintoma": "Falta de ar",
+      "recomendacao": "Recomendação: Falta de ar leve pode estar associada à ansiedade ou sedentarismo. Pratique respiração profunda, observe a evolução e consulte um médico."
+    },
+    {
+      "nivel": "Leve",
+      "sintoma": "Pressão alta",
+      "recomendacao": "Recomendação: Sua pressão pode estar levemente alterada. Descanse por 15 minutos, meça novamente e evite esforços físicos no momento."
+    },
+    {
+      "nivel": "Leve",
+      "sintoma": "Tontura",
+      "recomendacao": "Recomendação: Tontura leve pode ser sinal de desidratação ou queda de glicose. Beba água, faça um lanche leve e evite mudanças bruscas de posição."
+    },
+    {
+      "nivel": "Leve",
+      "sintoma": "Nenhum",
+      "recomendacao": "Recomendação: Dor leve registrada. Mantenha hábitos saudáveis, evite esforços intensos e agende uma avaliação cardiológica de rotina."
+    }
+  ]
+}
