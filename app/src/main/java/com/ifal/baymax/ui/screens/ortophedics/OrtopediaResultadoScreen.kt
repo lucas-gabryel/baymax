@@ -21,10 +21,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,29 +28,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.ifal.baymax.api.ortophedics.HospitalItem
-import com.ifal.baymax.api.ortophedics.OrtopediaApiService
 
 @Composable
-fun OrtopediaResultadoScreen(navController: NavController) {
-    val nivelDor = OrtopediaTriageManager.nivelDor
-    val sintomas = OrtopediaTriageManager.sintomas
-    val detalhes = OrtopediaTriageManager.detalhes
+fun OrtopediaResultadoScreen(navController: NavController, viewModel: OrtopediaViewModel) {
+    val estado = viewModel.estado
+    val triagem = estado.avaliacaoSalva
 
-    val sintomasTexto = if (sintomas.isEmpty()) "Nenhum sintoma selecionado" else sintomas.joinToString(", ")
+    if (triagem == null) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text("Nenhuma avaliação disponível.")
+            Button(onClick = { navController.popBackStack() }) {
+                Text("Voltar")
+            }
+        }
+        return
+    }
 
-    var hospitais by remember { mutableStateOf<List<HospitalItem>>(emptyList()) }
-    var carregando by remember { mutableStateOf(true) }
-    var erro by remember { mutableStateOf<String?>(null) }
+    val nivelDor = triagem.nivelDor
+    val detalhes = triagem.detalhes
+
+    val sintomasTexto = triagem.sintomas.ifBlank {
+        "Nenhum sintoma selecionado"
+    }
+
+    val hospitais = estado.hospitais
+    val carregando = estado.carregandoHospitais
+    val erro = estado.erroHospitais
 
     LaunchedEffect(Unit) {
-        try {
-            hospitais = OrtopediaApiService.create().buscarHospitais()
-        } catch (e: Exception) {
-            erro = "Não foi possível carregar os hospitais no momento."
-        } finally {
-            carregando = false
-        }
+        viewModel.carregarHospitais()
     }
 
     Column(
@@ -153,6 +155,7 @@ fun OrtopediaResultadoScreen(navController: NavController) {
 
         Button(
             onClick = {
+                viewModel.reiniciarTriagem()
                 navController.popBackStack()
             },
             modifier = Modifier

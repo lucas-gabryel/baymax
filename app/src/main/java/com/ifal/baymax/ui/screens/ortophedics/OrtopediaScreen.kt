@@ -26,25 +26,15 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.ifal.baymax.db.ortophedics.OrtopediaDatabase
-import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
 import com.ifal.baymax.ui.navigation.Screen
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 val OrtopediaLaranja = Color(0xFFFB923C)
@@ -181,12 +171,6 @@ private fun ChipSintomaOrtopedia(
     )
 }
 
-object OrtopediaTriageManager {
-    var nivelDor: Int = 5
-    var sintomas: Set<String> = emptySet()
-    var detalhes: String = ""
-}
-
 @Composable
 private fun CampoDetalhesOrtopedia(
     detalhes: String,
@@ -205,14 +189,9 @@ private fun CampoDetalhesOrtopedia(
 }
 
 @Composable
-fun OrtopediaScreen(navController: NavController) {
+fun OrtopediaScreen(navController: NavController, viewModel: OrtopediaViewModel) {
 
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-
-    var nivelDor by remember { mutableIntStateOf(5) }
-    var sintomas by remember { mutableStateOf(setOf<String>()) }
-    var detalhes by remember { mutableStateOf("") }
+    val estado = viewModel.estado
 
     Column(
         modifier = Modifier
@@ -223,39 +202,26 @@ fun OrtopediaScreen(navController: NavController) {
         OrtopediaHeader()
 
         CardNivelDor(
-            nivelDor = nivelDor,
-            onNivelDorChange = { nivelDor = it }
+            nivelDor = estado.nivelDor,
+            onNivelDorChange = viewModel::atualizarDor
         )
         SelecaoSintomasOrtopedia(
-            selecionados = sintomas,
-            onSintomaClick = { sintoma ->
-                sintomas = if (sintoma in sintomas) sintomas - sintoma else sintomas + sintoma
-            }
+            selecionados = estado.sintomas,
+            onSintomaClick = viewModel::alternarSintoma
         )
         CampoDetalhesOrtopedia(
-            detalhes = detalhes,
-            onDetalhesChange = { detalhes = it }
+            detalhes = estado.detalhes,
+            onDetalhesChange = viewModel::atualizarDetalhes
         )
         Button(
+            enabled = !estado.salvando,
             onClick = {
 
-                val banco = OrtopediaDatabase.getInstance(context)
-
-                scope.launch {
-                    banco.ortopediaDao().criarTriagem(
-                        OrtopediaTriagem(
-                            nivelDor = nivelDor,
-                            sintomas = sintomas.joinToString(", "),
-                            detalhes = detalhes
-                        )
-                    )
+                viewModel.avaliar {
+                    if (navController.currentDestination?.route == Screen.Ortopedia.route) {
+                        navController.navigate(Screen.OrtopediaResultado.route)
+                    }
                 }
-
-                OrtopediaTriageManager.nivelDor = nivelDor
-                OrtopediaTriageManager.sintomas = sintomas
-                OrtopediaTriageManager.detalhes = detalhes
-
-                navController.navigate(Screen.OrtopediaResultado.route)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -266,6 +232,15 @@ fun OrtopediaScreen(navController: NavController) {
         ) {
             Text("Avaliação", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
+
+        estado.erro?.let { mensagem ->
+            Text(
+                text = mensagem,
+                color = Color.Red,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+
         OutlinedButton(
             onClick = {
                 navController.navigate(Screen.OrtopediaHistorico.route)
