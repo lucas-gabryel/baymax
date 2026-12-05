@@ -46,7 +46,6 @@ import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
 import com.ifal.baymax.ui.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 val OrtopediaLaranja = Color(0xFFFB923C)
 val OrtopediaLaranjaEscuro = Color(0xFFEA580C)
@@ -139,7 +138,7 @@ private fun CardNivelDor(
 }
 
 @Composable
-private fun SintomasChips(
+private fun SelecaoSintomasOrtopedia(
     selecionados: Set<String>,
     onSintomaClick: (String) -> Unit
 ) {
@@ -155,25 +154,54 @@ private fun SintomasChips(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             sintomasOrtopedia.forEach { sintoma ->
-                val selecionado = sintoma in selecionados
-                FilterChip(
-                    selected = selecionado,
-                    onClick = { onSintomaClick(sintoma) },
-                    label = { Text(sintoma) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = OrtopediaLaranjaClaro,
-                        selectedLabelColor = OrtopediaLaranjaEscuro
-                    )
+                ChipSintomaOrtopedia(
+                    sintoma = sintoma,
+                    selecionado = sintoma in selecionados,
+                    onClick = { onSintomaClick(sintoma) }
                 )
             }
         }
     }
 }
 
+@Composable
+private fun ChipSintomaOrtopedia(
+    sintoma: String,
+    selecionado: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = selecionado,
+        onClick = onClick,
+        label = { Text(sintoma) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = OrtopediaLaranjaClaro,
+            selectedLabelColor = OrtopediaLaranjaEscuro
+        )
+    )
+}
+
 object OrtopediaTriageManager {
     var nivelDor: Int = 5
     var sintomas: Set<String> = emptySet()
     var detalhes: String = ""
+}
+
+@Composable
+private fun CampoDetalhesOrtopedia(
+    detalhes: String,
+    onDetalhesChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = detalhes,
+        onValueChange = onDetalhesChange,
+        label = { Text("Adicione outros detalhes (opcional)") },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        minLines = 3,
+        shape = RoundedCornerShape(12.dp)
+    )
 }
 
 @Composable
@@ -198,21 +226,15 @@ fun OrtopediaScreen(navController: NavController) {
             nivelDor = nivelDor,
             onNivelDorChange = { nivelDor = it }
         )
-        SintomasChips(
+        SelecaoSintomasOrtopedia(
             selecionados = sintomas,
             onSintomaClick = { sintoma ->
                 sintomas = if (sintoma in sintomas) sintomas - sintoma else sintomas + sintoma
             }
         )
-        OutlinedTextField(
-            value = detalhes,
-            onValueChange = { detalhes = it },
-            label = { Text("Adicione outros detalhes (opcional)") },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            minLines = 3,
-            shape = RoundedCornerShape(12.dp)
+        CampoDetalhesOrtopedia(
+            detalhes = detalhes,
+            onDetalhesChange = { detalhes = it }
         )
         Button(
             onClick = {
