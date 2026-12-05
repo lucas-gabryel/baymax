@@ -8,6 +8,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -23,6 +25,7 @@ import com.ifal.baymax.ui.screens.geral.GeralScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaHistoricoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaResultadoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaScreen
+import com.ifal.baymax.ui.screens.ortophedics.OrtopediaViewModel
 
 data class BottomNavItem(
     val route: String,
@@ -40,6 +43,10 @@ val bottomNavItems = listOf(
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+
+    val ortopediaViewModel: OrtopediaViewModel = viewModel(
+        factory = OrtopediaViewModel.factory(LocalContext.current)
+    )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -77,15 +84,21 @@ fun AppNavigation() {
             }
 
             composable(Screen.Ortopedia.route) {
-                OrtopediaScreen(navController = navController)
+                OrtopediaScreen(navController = navController, viewModel = ortopediaViewModel)
             }
 
             composable(Screen.OrtopediaResultado.route) {
-                OrtopediaResultadoScreen(navController = navController)
+                OrtopediaResultadoScreen(
+                    navController = navController,
+                    viewModel = ortopediaViewModel
+                )
             }
 
             composable(Screen.OrtopediaHistorico.route) {
-                OrtopediaHistoricoScreen(navController = navController)
+                OrtopediaHistoricoScreen(
+                    navController = navController,
+                    viewModel = ortopediaViewModel
+                )
             }
 
             composable(Screen.Cardiologia.route) {
