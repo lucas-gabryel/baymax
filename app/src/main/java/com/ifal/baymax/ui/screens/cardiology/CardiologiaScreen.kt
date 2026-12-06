@@ -24,10 +24,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,16 +33,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.ifal.baymax.ui.navigation.Screen
-import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
-fun CardiologiaScreen(navController: androidx.navigation.NavController) {
-    var nivelDeDor by remember { mutableStateOf(5f) }
-    var sintomaSelecionado by remember { mutableStateOf<String?>(null) }
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val bancoDeDados = com.ifal.baymax.db.cardiology.CardiologiaDatabase.getInstance(context)
-    val escopo = androidx.compose.runtime.rememberCoroutineScope()
+fun CardiologiaScreen(
+    navController: NavController,
+    viewModel: CardiologiaViewModel
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -128,8 +127,8 @@ fun CardiologiaScreen(navController: androidx.navigation.NavController) {
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Slider(
-                        value = nivelDeDor, //o que aparece
-                        onValueChange = { novoValor -> nivelDeDor = novoValor }, //atualiza o valor ao ir puxando a barra
+                        value = uiState.nivelDeDor.toFloat(), //o que aparece
+                        onValueChange = { novoValor -> viewModel.atualizarNivelDeDor(novoValor.roundToInt()) }, //atualiza o valor ao ir puxando a barra
                         valueRange = 0f..10f,
                         steps = 9,
                         colors = SliderDefaults.colors(
@@ -149,7 +148,7 @@ fun CardiologiaScreen(navController: androidx.navigation.NavController) {
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "${nivelDeDor.toInt()}",
+                        text = "${uiState.nivelDeDor}",
                         color = Color(0xFF9C1141),
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Bold
@@ -173,9 +172,10 @@ fun CardiologiaScreen(navController: androidx.navigation.NavController) {
                 ) {
                     listOf("Palpitação", "Falta de ar", "Pressão alta", "Tontura").forEach { sintoma ->
                         FilterChip(
-                            selected = sintomaSelecionado == sintoma,
+                            selected = uiState.sintomaSelecionado == sintoma,
                             onClick = {
-                                sintomaSelecionado = if (sintomaSelecionado == sintoma) null else sintoma
+                                val novo = if (uiState.sintomaSelecionado == sintoma) null else sintoma
+                                viewModel.atualizarSintoma(novo)
                             },
                             label = { Text(sintoma) },
                             modifier = Modifier.height(32.dp),
@@ -191,18 +191,7 @@ fun CardiologiaScreen(navController: androidx.navigation.NavController) {
         //3
         Button(
             onClick = {
-                val novoRegistro = com.ifal.baymax.db.cardiology.CardiologiaRecord(
-                    nivelDeDor = nivelDeDor.toInt(),
-                    sintoma = sintomaSelecionado ?: "Nenhum"
-                )
-                escopo.launch {
-                    bancoDeDados.cardiologiaDao().salvarTriagem(novoRegistro)
-
-                    TriagemManager.nivelDeDor = nivelDeDor.toInt()
-                    TriagemManager.sintoma = sintomaSelecionado ?: "Nenhum"
-
-                    navController.navigate(Screen.CardiologiaResultado.route)
-                }
+                navController.navigate(Screen.CardiologiaResultado.route)
             },
             modifier = Modifier
                 .fillMaxWidth()

@@ -1,12 +1,13 @@
-package com.ifal.baymax.db.cardiology
+package com.ifal.baymax.data.db.cardiology
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.Room
+import com.ifal.baymax.domain.cardiology.CardiologiaRecord
 
 @Database(
-    version = 2, entities = [CardiologiaRecord::class]
+    version = 3, entities = [CardiologiaRecord::class]
 )
 abstract class CardiologiaDatabase : RoomDatabase() {
 

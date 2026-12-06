@@ -41,8 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.ifal.baymax.db.general.GeralDatabase
-import com.ifal.baymax.db.general.GeralTriagem
+import com.ifal.baymax.data.db.general.GeralDatabase
+import com.ifal.baymax.data.db.general.GeralTriagem
 import com.ifal.baymax.ui.navigation.Screen
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt

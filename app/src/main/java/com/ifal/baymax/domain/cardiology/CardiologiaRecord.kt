@@ -1,4 +1,4 @@
-package com.ifal.baymax.db.cardiology
+package com.ifal.baymax.domain.cardiology
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class CardiologiaRecord(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0L,
-    val nivelDeDor: Int,
-    val sintoma: String
+    val nivel: String,
+    val sintoma: String,
+    val recomendacao: String
 )

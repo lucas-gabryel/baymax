@@ -8,10 +8,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.ifal.baymax.api.ortophedics.OrtopediaApiService
-import com.ifal.baymax.db.ortophedics.OrtopediaDatabase
-import com.ifal.baymax.db.ortophedics.OrtopediaTriagem
-import com.ifal.baymax.repository.OrtopediaRepository
+import com.ifal.baymax.data.api.ortophedics.OrtopediaApiService
+import com.ifal.baymax.data.db.ortophedics.OrtopediaDatabase
+import com.ifal.baymax.data.db.ortophedics.OrtopediaTriagem
+import com.ifal.baymax.data.repository.orthopedics.OrtopediaRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 

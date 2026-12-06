@@ -1,4 +1,4 @@
-package com.ifal.baymax.db.general
+package com.ifal.baymax.data.db.general
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

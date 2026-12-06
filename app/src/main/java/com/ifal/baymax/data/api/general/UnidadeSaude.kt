@@ -1,4 +1,4 @@
-package com.ifal.baymax.api.general
+package com.ifal.baymax.data.api.general
 
 import com.google.gson.annotations.SerializedName
 

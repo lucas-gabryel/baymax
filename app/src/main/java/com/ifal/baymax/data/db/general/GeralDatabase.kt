@@ -1,4 +1,4 @@
-package com.ifal.baymax.db.general
+package com.ifal.baymax.data.db.general
 
 import android.content.Context
 import androidx.room.Database
