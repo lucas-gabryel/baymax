@@ -11,5 +11,4 @@ sealed class Screen(val route: String) {
     data object OrtopediaHistorico : Screen("ortopedia_historico")
     data object Cardiologia : Screen("cardio")
     data object CardiologiaResultado : Screen("cardio_resultado")
-    data object Psicologia : Screen("mental")
 }
