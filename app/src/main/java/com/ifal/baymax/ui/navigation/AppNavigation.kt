@@ -42,8 +42,7 @@ data class BottomNavItem(
 val bottomNavItems = listOf(
     BottomNavItem(Screen.Geral.route, "Geral", "\uD83E\uDE7A"),
     BottomNavItem(Screen.Ortopedia.route, "Ortopedia", "\uD83E\uDDB4"),
-    BottomNavItem(Screen.Cardiologia.route, "Cardio", "\uD83D\uDC93"),
-    BottomNavItem(Screen.Psicologia.route, "Mental", "\uD83E\uDDE0")
+    BottomNavItem(Screen.Cardiologia.route, "Cardio", "\uD83D\uDC93")
 )
 
 @Composable
@@ -132,10 +131,6 @@ fun AppNavigation() {
                     navController = navController,
                     viewModel = cardiologiaViewModel
                 )
-            }
-
-            composable(Screen.Psicologia.route) {
-                Text("Saúde Mental")
             }
         }
     }
