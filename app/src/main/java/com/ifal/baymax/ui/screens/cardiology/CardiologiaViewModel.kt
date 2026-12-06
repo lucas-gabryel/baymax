@@ -2,7 +2,6 @@ package com.ifal.baymax.ui.screens.cardiology
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ifal.baymax.data.db.cardiology.CardiologiaRecord
 import com.ifal.baymax.data.repository.cardiology.CardiologiaRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,11 +25,6 @@ class CardiologiaViewModel(
             currentState.copy(sintomaSelecionado = novoSintoma)
         }
     }
-    fun salvarTriagem(record: CardiologiaRecord) {
-        viewModelScope.launch {
-            repository.salvarTriagem(record)
-        }
-    }
     fun buscarRecomendacao(nivel: Int, sintoma: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, isError = false) }
@@ -42,10 +36,18 @@ class CardiologiaViewModel(
                     else -> "Leve"
                 }
 
-                val recomendacao = repository.buscarRecomendacao(nivelTexto, sintoma)
+                val listaRecomendacoes = repository.findAll()
+
+                val resultado = listaRecomendacoes.find {
+                    it.nivel == nivelTexto && it.sintoma == sintoma
+                }
+
+                val textoRecomendacao = resultado?.recomendacao ?: "Recomendação não encontrada."
+
+
                 _uiState.update { currentState ->
                     currentState.copy(
-                        recomendacao = recomendacao,
+                        recomendacao = textoRecomendacao,
                         isLoading = false
                     )
                 }

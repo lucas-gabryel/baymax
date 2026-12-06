@@ -34,7 +34,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.ifal.baymax.data.db.cardiology.CardiologiaRecord
 import com.ifal.baymax.ui.navigation.Screen
 import kotlin.math.roundToInt
 
@@ -192,12 +191,6 @@ fun CardiologiaScreen(
         //3
         Button(
             onClick = {
-                val novoRegistro = CardiologiaRecord(
-                    nivelDeDor = uiState.nivelDeDor,
-                    sintoma = uiState.sintomaSelecionado ?: "Nenhum"
-                )
-
-                viewModel.salvarTriagem(novoRegistro)
                 navController.navigate(Screen.CardiologiaResultado.route)
             },
             modifier = Modifier

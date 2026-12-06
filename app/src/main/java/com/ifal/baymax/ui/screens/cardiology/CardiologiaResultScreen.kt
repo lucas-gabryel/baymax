@@ -1,6 +1,7 @@
 package com.ifal.baymax.ui.screens.cardiology
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +37,10 @@ fun CardiologiaResultScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.buscarRecomendacao(uiState.nivelDeDor, uiState.sintomaSelecionado ?: "Nenhum")
+        viewModel.buscarRecomendacao(
+            nivel = uiState.nivelDeDor,
+            sintoma = uiState.sintomaSelecionado ?: "Nenhum"
+        )
     }
 
     Column(
@@ -45,11 +49,13 @@ fun CardiologiaResultScreen(
             .background(Color(0xFFF5F5F5))
     ) {
         if (uiState.isLoading) {
-            CircularProgressIndicator()
-
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
         } else if (uiState.isError) {
-            Text("Erro ao buscar recomendação", color = Color.Red)
-
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Erro ao buscar recomendação", color = Color.Red, fontSize = 18.sp)
+            }
         } else {
             //1
             Row(
@@ -104,7 +110,7 @@ fun CardiologiaResultScreen(
 
                 //2
                 Text("Nível de dor: ${uiState.nivelDeDor}", fontSize = 18.sp)
-                Text("Sintoma: ${uiState.sintomaSelecionado}", fontSize = 18.sp, modifier = Modifier.padding(top = 4.dp))
+                Text("Sintoma: ${uiState.sintomaSelecionado ?: "Nenhum"}", fontSize = 18.sp, modifier = Modifier.padding(top = 4.dp))
 
                 Spacer(modifier = Modifier.height(24.dp))
 

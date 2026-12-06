@@ -6,6 +6,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -20,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ifal.baymax.data.api.cardiology.CardiologiaApiService
 import com.ifal.baymax.data.db.cardiology.CardiologiaDatabase
+import com.ifal.baymax.data.db.cardiology.sampleDataCardiologia
 import com.ifal.baymax.data.repository.cardiology.CardiologiaRepository
 import com.ifal.baymax.ui.screens.cardiology.CardiologiaScreen
 import com.ifal.baymax.ui.screens.cardiology.CardiologiaViewModel
@@ -53,6 +55,12 @@ fun AppNavigation() {
     )
 
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        val dao = CardiologiaDatabase.getInstance(context).cardiologiaDao()
+        if (dao.findAll().isEmpty()) {
+            dao.insertAll(sampleDataCardiologia)
+        }
+    }
     val cardiologiaViewModel: CardiologiaViewModel = viewModel(
         initializer = {
             val api = CardiologiaApiService.create()
@@ -117,12 +125,12 @@ fun AppNavigation() {
             }
 
             composable(Screen.Cardiologia.route) {
-                CardiologiaScreen(navController = navController, viewModel = viewModel())
+                CardiologiaScreen(navController = navController, viewModel = cardiologiaViewModel)
             }
             composable(Screen.CardiologiaResultado.route) {
                 com.ifal.baymax.ui.screens.cardiology.CardiologiaResultScreen(
                     navController = navController,
-                    viewModel = viewModel()
+                    viewModel = cardiologiaViewModel
                 )
             }
 

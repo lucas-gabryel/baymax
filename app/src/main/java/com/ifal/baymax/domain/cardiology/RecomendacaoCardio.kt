@@ -1,4 +1,4 @@
-package com.ifal.baymax.data.api.cardiology
+package com.ifal.baymax.domain.cardiology
 
 data class RecomendacaoCardio(
     val nivel: String,
