@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -54,8 +55,8 @@ fun AppNavigation() {
     )
 
     val context = LocalContext.current
+    val dao = remember { CardiologiaDatabase.getInstance(context).cardiologiaDao() }
     LaunchedEffect(Unit) {
-        val dao = CardiologiaDatabase.getInstance(context).cardiologiaDao()
         if (dao.findAll().isEmpty()) {
             dao.insertAll(sampleDataCardiologia)
         }
@@ -63,7 +64,6 @@ fun AppNavigation() {
     val cardiologiaViewModel: CardiologiaViewModel = viewModel(
         initializer = {
             val api = CardiologiaApiService.create()
-            val dao = CardiologiaDatabase.getInstance(context).cardiologiaDao()
             val repository = CardiologiaRepository(dao, api)
 
             CardiologiaViewModel(repository)
