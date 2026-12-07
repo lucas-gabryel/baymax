@@ -26,25 +26,17 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.ifal.baymax.data.db.general.GeralDatabase
-import com.ifal.baymax.data.db.general.GeralTriagem
 import com.ifal.baymax.ui.navigation.Screen
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 val GeralVermelho = Color(0xFFEF4444)
@@ -155,14 +147,8 @@ private fun SintomasChips(
 }
 
 @Composable
-fun GeralScreen(navController: NavController) {
-    var nivelDor by remember { mutableIntStateOf(5) }
-    var sintomas by remember { mutableStateOf(setOf<String>()) }
-    var detalhes by remember { mutableStateOf("")}
-    var salvando by remember { mutableStateOf(false) }
-
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+fun GeralScreen(navController: NavController, viewModel: GeralViewModel) {
+    val estado by viewModel.uiState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -173,20 +159,18 @@ fun GeralScreen(navController: NavController) {
         GeralHeader()
 
         CardNivelDor(
-            nivelDor = nivelDor,
-            onNivelDorChange = { nivelDor = it }
+            nivelDor = estado.nivelDor,
+            onNivelDorChange = viewModel::atualizarNivelDor
         )
 
         SintomasChips(
-            selecionados = sintomas,
-            onToggle = { sintoma ->
-                sintomas = if (sintoma in sintomas) sintomas - sintoma else sintomas + sintoma
-            }
+            selecionados = estado.sintomas,
+            onToggle = viewModel::alternarSintoma
         )
 
         OutlinedTextField(
-            value = detalhes,
-            onValueChange = { detalhes = it },
+            value = estado.detalhes,
+            onValueChange = viewModel::atualizarDetalhes,
             label = { Text("Outros detalhes (opcional)") },
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,22 +179,21 @@ fun GeralScreen(navController: NavController) {
             shape = RoundedCornerShape(12.dp)
         )
 
+        estado.erro?.let { mensagem ->
+            Text(
+                text = mensagem,
+                color = GeralVermelhoEscuro,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+
         Button(
             onClick = {
-                salvando = true
-                scope.launch {
-                    GeralDatabase.getInstance(context).triagemDao().inserir(
-                        GeralTriagem(
-                            nivelDor = nivelDor,
-                            sintomas = sintomas.joinToString(", "),
-                            detalhes = detalhes
-                        )
-                    )
-                    salvando = false
+                viewModel.avaliar { nivelDor ->
                     navController.navigate(Screen.GeralResultado.criarRota(nivelDor))
                 }
             },
-            enabled = !salvando,
+            enabled = !estado.salvando,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)

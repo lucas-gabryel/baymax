@@ -14,34 +14,29 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ifal.baymax.data.db.general.GeralDatabase
 import com.ifal.baymax.data.db.general.GeralTriagem
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
-fun GeralHistoricoScreen() {
-    val context = LocalContext.current
-
-    var triagens by remember { mutableStateOf(listOf<GeralTriagem>()) }
-    var carregando by remember { mutableStateOf(true) }
+fun GeralHistoricoScreen(viewModel: GeralViewModel) {
+    val estado by viewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
-        triagens = GeralDatabase.getInstance(context).triagemDao().buscarTodas()
-        carregando = false
+        viewModel.carregarHistorico()
     }
+
+    val carregando = estado.carregandoHistorico
+    val triagens = estado.historico
 
     Column(
         modifier = Modifier
@@ -59,6 +54,11 @@ fun GeralHistoricoScreen() {
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 carregando -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+
+                estado.erroHistorico -> Text(
+                    text = "Não foi possível carregar o histórico.",
                     modifier = Modifier.align(Alignment.Center)
                 )
 

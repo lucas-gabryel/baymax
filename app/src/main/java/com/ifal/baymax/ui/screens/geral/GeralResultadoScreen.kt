@@ -1,6 +1,5 @@
 package com.ifal.baymax.ui.screens.geral
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,53 +17,33 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ifal.baymax.data.api.general.GeralRetrofitHelper
 import com.ifal.baymax.data.api.general.UnidadeSaude
-
-private const val CODIGO_ARAPIRACA = 270030
-private const val TIPO_UBS = 2
-private const val TIPO_PRONTO_ATENDIMENTO = 73
 
 @Composable
 fun GeralResultadoScreen(
     nivelDor: Int,
+    viewModel: GeralViewModel,
     onNovaTriagem: () -> Unit,
     onVerHistorico: () -> Unit
 ) {
-    val urgente = nivelDor >= 8
+    val urgente = isUrgente(nivelDor)
+    val estado by viewModel.uiState.collectAsState()
 
-    var unidades by remember { mutableStateOf(listOf<UnidadeSaude>()) }
-    var carregando by remember { mutableStateOf(true) }
-    var erro by remember { mutableStateOf(false) }
-    var tentativa by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(tentativa) {
-        carregando = true
-        erro = false
-        try {
-            val resposta = GeralRetrofitHelper().unidadeSaudeApi.buscarUnidades(
-                codigoMunicipio = CODIGO_ARAPIRACA,
-                codigoTipoUnidade = if (urgente) TIPO_PRONTO_ATENDIMENTO else TIPO_UBS
-            )
-            unidades = resposta.estabelecimentos
-        } catch (error: Exception) {
-            Log.e("GeralResultado", "Falha ao buscar unidades", error)
-            erro = true
-        } finally {
-            carregando = false
-        }
+    LaunchedEffect(nivelDor) {
+        viewModel.carregarUnidades(nivelDor)
     }
+
+    val carregando = estado.carregandoUnidades
+    val erro = estado.erroUnidades
+    val unidades = estado.unidades
 
     Column(
         modifier = Modifier
@@ -90,7 +69,7 @@ fun GeralResultadoScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text("Não foi possível carregar as unidades")
-                    OutlinedButton(onClick = { tentativa++}) {
+                    OutlinedButton(onClick = { viewModel.carregarUnidades(nivelDor) }) {
                         Text("Tentar novamente")
                     }
                 }

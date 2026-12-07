@@ -29,6 +29,7 @@ import com.ifal.baymax.ui.screens.cardiology.CardiologiaViewModel
 import com.ifal.baymax.ui.screens.geral.GeralHistoricoScreen
 import com.ifal.baymax.ui.screens.geral.GeralResultadoScreen
 import com.ifal.baymax.ui.screens.geral.GeralScreen
+import com.ifal.baymax.ui.screens.geral.GeralViewModel
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaHistoricoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaResultadoScreen
 import com.ifal.baymax.ui.screens.ortophedics.OrtopediaScreen
@@ -49,6 +50,10 @@ val bottomNavItems = listOf(
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+
+    val geralViewModel: GeralViewModel = viewModel(
+        factory = GeralViewModel.factory(LocalContext.current)
+    )
 
     val ortopediaViewModel: OrtopediaViewModel = viewModel(
         factory = OrtopediaViewModel.factory(LocalContext.current)
@@ -87,7 +92,7 @@ fun AppNavigation() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Geral.route) {
-                GeralScreen(navController = navController)
+                GeralScreen(navController = navController, viewModel = geralViewModel)
             }
 
             composable(
@@ -96,13 +101,17 @@ fun AppNavigation() {
             ) { backStackEntry ->
                 GeralResultadoScreen(
                     nivelDor = backStackEntry.arguments?.getInt("nivelDor") ?: 0,
-                    onNovaTriagem = { navController.popBackStack() },
+                    viewModel = geralViewModel,
+                    onNovaTriagem = {
+                        geralViewModel.reiniciarTriagem()
+                        navController.popBackStack()
+                    },
                     onVerHistorico = { navController.navigate(Screen.GeralHistorico.route) }
                 )
             }
 
             composable(Screen.GeralHistorico.route) {
-                GeralHistoricoScreen()
+                GeralHistoricoScreen(viewModel = geralViewModel)
             }
 
             composable(Screen.Ortopedia.route) {
