@@ -12,15 +12,8 @@ class CardiologiaRepository(
         var recomendacoes = emptyList<CardiologiaRecord>()
 
         try {
-            val listaApi = apiService.buscarRecomendacoes().recomendacoes
+            recomendacoes = apiService.buscarRecomendacoes().recomendacoes
 
-            recomendacoes = listaApi.map { itemDaApi ->
-                CardiologiaRecord(
-                    nivel = itemDaApi.nivel,
-                    sintoma = itemDaApi.sintoma,
-                    recomendacao = itemDaApi.recomendacao
-                )
-            }
             dao.upsertAll(recomendacoes)
         } catch (e: Exception) {
             android.util.Log.e("ERRO_API", "Falha ao buscar da API: ${e.message}", e)
